@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+dataset/
+processed/
+checkpoints/
+dream_frames_ar/
+__pycache__/
+*.pyc
+.env*

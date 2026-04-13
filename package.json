@@ -1,0 +1,19 @@
+{
+  "name": "neon-sumo",
+  "version": "1.0.0",
+  "description": "A browser-based 3D physics game for AI training - Data Factory",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.160.0",
+    "@dimforge/rapier3d-compat": "^0.12.0"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}
+

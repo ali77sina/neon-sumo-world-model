@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Sumo - AI Training Data Factory</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      background: #0a0a0a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Courier New', monospace;
+      color: #0ff;
+    }
+    
+    #game-wrapper {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    
+    #canvas-container {
+      border: 2px solid #0ff;
+      box-shadow: 0 0 30px rgba(0, 255, 255, 0.4);
+    }
+    
+    #game-canvas {
+      display: block;
+      width: 256px;
+      height: 256px;
+      image-rendering: pixelated;
+    }
+    
+    #control-panel {
+      background: rgba(0, 20, 20, 0.9);
+      border: 1px solid #0ff;
+      padding: 15px;
+      font-size: 11px;
+      min-width: 200px;
+    }
+    
+    #control-panel h3 {
+      margin-bottom: 10px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      border-bottom: 1px solid #0ff;
+      padding-bottom: 5px;
+    }
+    
+    #control-panel .section {
+      margin: 10px 0;
+    }
+    
+    #control-panel .label {
+      color: #888;
+      font-size: 9px;
+      text-transform: uppercase;
+    }
+    
+    #control-panel .value {
+      color: #0f0;
+      font-size: 12px;
+    }
+    
+    #control-panel button {
+      background: #001515;
+      border: 1px solid #0ff;
+      color: #0ff;
+      padding: 8px 12px;
+      margin: 3px 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 10px;
+      width: 100%;
+      transition: all 0.2s;
+    }
+    
+    #control-panel button:hover {
+      background: #0ff;
+      color: #000;
+    }
+    
+    #control-panel button.recording {
+      background: #300;
+      border-color: #f00;
+      color: #f00;
+      animation: pulse 1s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    
+    .red { color: #ff3366; }
+    .blue { color: #3366ff; }
+    
+    #inputs-display {
+      font-family: monospace;
+      background: #000;
+      padding: 5px;
+      margin-top: 5px;
+      border: 1px solid #333;
+    }
+    
+    #frame-counter {
+      font-size: 14px;
+      color: #0f0;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <div id="canvas-container">
+      <canvas id="game-canvas" width="256" height="256"></canvas>
+    </div>
+    
+    <div id="control-panel">
+      <h3>🎮 NEON SUMO</h3>
+      
+      <div class="section">
+        <div class="label">Frame</div>
+        <div id="frame-counter" class="value">0</div>
+      </div>
+      
+      <div class="section">
+        <div class="label">Recording Status</div>
+        <div id="recording-status" class="value">Waiting...</div>
+      </div>
+      
+      <div class="section">
+        <div class="label">Animation States</div>
+        <div id="anim-states" style="font-size: 10px;">
+          <span class="red">RED:</span> <span id="red-anim">-</span><br>
+          <span class="blue">BLUE:</span> <span id="blue-anim">-</span>
+        </div>
+      </div>
+      
+      <div class="section">
+        <div class="label">Physics Debug</div>
+        <div id="physics-debug" style="font-size: 9px; color: #666;">
+          Red Y: <span id="red-y">-</span><br>
+          Red VelY: <span id="red-vel-y">-</span><br>
+          Red Speed: <span id="red-speed">-</span>
+        </div>
+      </div>
+      
+      <div class="section">
+        <div class="label">RED Inputs (Training Data)</div>
+        <div id="inputs-display">[0,0,0,0,0]</div>
+      </div>
+      
+      <div class="section">
+        <button id="btn-record" onclick="window.startRecording()">▶ Start Recording</button>
+        <button id="btn-stop" onclick="window.stopRecording()">⏹ Stop & Download</button>
+      </div>
+      
+      <div class="section">
+        <div class="label">Debug Snapshots</div>
+        <button id="btn-depth" onclick="window.captureDepthSnapshot()">📷 Depth Snapshot</button>
+        <button id="btn-normal" onclick="window.captureNormalSnapshot()">📷 Normal Snapshot</button>
+        <button id="btn-rgb" onclick="window.captureRGBSnapshot()">📷 RGB Snapshot</button>
+      </div>
+      
+      <div class="section">
+        <div class="label">Format</div>
+        <div style="font-size: 9px; color: #666; margin-top: 3px;">
+          [W, S, A, D, Punch]<br>
+          0 = not pressed<br>
+          1 = pressed
+        </div>
+      </div>
+      
+      <div class="section">
+        <div class="label">Note</div>
+        <div style="font-size: 9px; color: #666; margin-top: 3px;">
+          Only RED inputs are saved.<br>
+          BLUE is "living furniture"<br>
+          (predicted by AI from pixels)
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script type="module">
+    import '/src/main.js';
+    
+    // Update UI from game state
+    setInterval(() => {
+      if (window.GameState) {
+        document.getElementById('frame-counter').textContent = window.GameState.frame;
+        
+        const inputs = window.GameState.redInputs;
+        if (inputs) {
+          document.getElementById('inputs-display').textContent = 
+            `[${inputs.forward},${inputs.backward},${inputs.left},${inputs.right},${inputs.punch}]`;
+        }
+        
+        // Animation states
+        document.getElementById('red-anim').textContent = window.GameState.animationStates?.red || '-';
+        document.getElementById('blue-anim').textContent = window.GameState.animationStates?.blue || '-';
+        
+        // Physics debug
+        if (window.debugPosY !== undefined) {
+          document.getElementById('red-y').textContent = window.debugPosY?.toFixed(2) || '-';
+        }
+        if (window.debugVelY !== undefined) {
+          document.getElementById('red-vel-y').textContent = window.debugVelY?.toFixed(2) || '-';
+        }
+        if (window.debugHorizSpeed !== undefined) {
+          document.getElementById('red-speed').textContent = window.debugHorizSpeed?.toFixed(2) || '-';
+        }
+      }
+    }, 100);
+    
+    // Override recording functions to update UI
+    const origStart = window.startRecording;
+    const origStop = window.stopRecording;
+    
+    window.startRecording = () => {
+      origStart?.();
+      document.getElementById('recording-status').textContent = '🔴 RECORDING';
+      document.getElementById('recording-status').style.color = '#f33';
+      document.getElementById('btn-record').classList.add('recording');
+    };
+    
+    window.stopRecording = () => {
+      origStop?.();
+      document.getElementById('recording-status').textContent = '⏹ Stopped';
+      document.getElementById('recording-status').style.color = '#0f0';
+      document.getElementById('btn-record').classList.remove('recording');
+    };
+  </script>
+</body>
+</html>

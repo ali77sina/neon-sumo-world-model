@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Neon Sumo - Multi-Seed Test</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0a0a;
+      min-height: 100vh;
+      padding: 20px;
+      font-family: 'Courier New', monospace;
+      color: #0ff;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+    .container {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .game-instance {
+      border: 2px solid #0ff;
+      padding: 10px;
+      background: rgba(0, 20, 20, 0.8);
+    }
+    .game-instance h3 {
+      font-size: 12px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .game-instance iframe {
+      display: block;
+      border: 1px solid #333;
+    }
+    .info {
+      font-size: 10px;
+      margin-top: 8px;
+      color: #888;
+    }
+    .seed { color: #0f0; }
+    .session { color: #ff0; }
+  </style>
+</head>
+<body>
+  <h1>🎮 NEON SUMO - Multi-Seed Verification Test</h1>
+  <p style="text-align: center; margin-bottom: 20px; font-size: 12px; color: #888;">
+    Each instance has a different seed - watch them behave differently!
+  </p>
+  
+  <div class="container">
+    <div class="game-instance">
+      <h3>Instance 1</h3>
+      <iframe src="/?server=true&seed=111&session_id=test_seed_111" width="256" height="256"></iframe>
+      <div class="info">
+        Seed: <span class="seed">111</span><br>
+        Session: <span class="session">test_seed_111</span>
+      </div>
+    </div>
+    
+    <div class="game-instance">
+      <h3>Instance 2</h3>
+      <iframe src="/?server=true&seed=222&session_id=test_seed_222" width="256" height="256"></iframe>
+      <div class="info">
+        Seed: <span class="seed">222</span><br>
+        Session: <span class="session">test_seed_222</span>
+      </div>
+    </div>
+    
+    <div class="game-instance">
+      <h3>Instance 3</h3>
+      <iframe src="/?server=true&seed=333&session_id=test_seed_333" width="256" height="256"></iframe>
+      <div class="info">
+        Seed: <span class="seed">333</span><br>
+        Session: <span class="session">test_seed_333</span>
+      </div>
+    </div>
+  </div>
+  
+  <p style="text-align: center; margin-top: 30px; font-size: 11px; color: #666;">
+    Data is being saved to: <code>dataset/test_seed_111/</code>, <code>dataset/test_seed_222/</code>, <code>dataset/test_seed_333/</code>
+  </p>
+</body>
+</html>
+
+
